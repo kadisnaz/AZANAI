@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThinkFirst — Тренировка мышления</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="clouds">
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+  <div class="cloud cloud-4"></div>
+  <div class="cloud cloud-5"></div>
+</div>
+
+<div id="app">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    ThinkFirst<span>beta</span>
+  </div>
+  <div class="topbar-nav">
+    <button class="nav-btn active" onclick="showPage('game')">🎯 Испытание</button>
+    <button class="nav-btn" onclick="showPage('study')">📚 Учёба</button>
+    <button class="nav-btn" onclick="showPage('character')">🧑 Персонаж</button>
+    <button class="nav-btn" onclick="showPage('shop')">✨ Магазин</button>
+    <button class="nav-btn" onclick="showPage('teacher')">👩‍🏫 Учитель</button>
+  </div>
+  <div class="topbar-right">
+    <div class="xp-pill" id="xp-display">0 XP</div>
+    <div class="round-badge" id="round-label">Раунд 1</div>
+    <div class="iter-track">
+      <div class="iter-dot active" id="d0"></div>
+      <div class="iter-dot" id="d1"></div>
+      <div class="iter-dot" id="d2"></div>
+    </div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="char-card">
+    <div class="char-stage" id="char-stage">Новичок</div>
+    <div class="char-avatar-wrap">
+      <canvas id="char-canvas" width="120" height="120"></canvas>
+      <div class="lv-badge" id="lv-badge">Lv.1</div>
+    </div>
+    <div class="char-name" id="sb-char-name">Мыслитель</div>
+    <div class="char-tagline" id="sb-char-desc">Только начинает путь</div>
+    <div class="gender-row">
+      <button class="gender-btn active" id="gbtn-m" onclick="setGender('m')">♂ Парень</button>
+      <button class="gender-btn" id="gbtn-f" onclick="setGender('f')">♀ Девушка</button>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-labels"><span>XP</span><span id="xp-bar-txt">0 / 100</span></div>
+      <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="sb-label">Экипировка</div>
+  <div class="equip-grid" id="equip-grid">
+    <div class="equip-slot" id="slot-hat"><div class="slot-icon">🎓</div><div class="slot-label">Голова</div></div>
+    <div class="equip-slot" id="slot-shirt"><div class="slot-icon">👕</div><div class="slot-label">Одежда</div></div>
+    <div class="equip-slot" id="slot-accessory"><div class="slot-icon">✨</div><div class="slot-label">Аксессуар</div></div>
+    <div class="equip-slot" id="slot-background"><div class="slot-icon">🌌</div><div class="slot-label">Фон</div></div>
+  </div>
+
+  <div class="sb-label">Характеристики</div>
+  <div class="stats-list">
+    <div class="stat-item"><div class="stat-name">Глубина</div><div class="stat-bg"><div class="stat-fill" id="st-depth" style="width:10%;background:var(--blue)"></div></div></div>
+    <div class="stat-item"><div class="stat-name">Ясность</div><div class="stat-bg"><div class="stat-fill" id="st-clarity" style="width:10%;background:var(--green)"></div></div></div>
+    <div class="stat-item"><div class="stat-name">Адаптация</div><div class="stat-bg"><div class="stat-fill" id="st-adapt" style="width:10%;background:var(--gold)"></div></div></div>
+    <div class="stat-item"><div class="stat-name">Раундов</div><div class="stat-bg"><div class="stat-fill" id="st-rounds" style="width:2%;background:var(--purple)"></div></div></div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- ═══ GAME PAGE ═══ -->
+  <div class="page active" id="page-game">
+
+    <div class="screen active" id="screen-task">
+      <div>
+        <div class="eyebrow">Задача раунда</div>
+        <div class="page-title" id="task-title">—</div>
+      </div>
+      <div class="task-banner">
+        <div class="task-text" id="task-desc">—</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:13px;flex-wrap:wrap;">
+        <button class="btn primary" onclick="startAnswer()">Принять вызов →</button>
+        <span style="font-size:11px;color:var(--muted);">Глубокие ответы дают больше XP</span>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-answer">
+      <div class="phase-row">
+        <div class="phase-num" id="phase-num">1</div>
+        <div class="phase-meta">
+          <div class="eyebrow">Ваш ответ</div>
+          <small id="attempt-hint">Попытка 1 из 3</small>
+        </div>
+      </div>
+      <div id="prev-answer-container"></div>
+      <textarea class="ans" id="user-answer" placeholder="Пишите здесь. Думайте вслух, развивайте мысль — чем глубже, тем больше XP..."></textarea>
+      <div class="input-meta">
+        <span id="char-count">0 символов</span>
+        <span>Минимум 20 символов</span>
+      </div>
+      <button class="btn primary" style="align-self:flex-start" onclick="submitAnswer()">Отправить на анализ →</button>
+    </div>
+
+    <div class="screen" id="screen-loading">
+      <div class="loading-wrap">
+        <div class="loader"></div>
+        <div class="loader-txt" id="loading-txt">Экзаменатор анализирует...</div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-analysis">
+      <div class="phase-row">
+        <div class="phase-num" id="analysis-num">1</div>
+        <div class="phase-meta">
+          <div class="eyebrow">Анализ экзаменатора</div>
+          <small id="analysis-hint">Попытка 1</small>
+        </div>
+      </div>
+      <div class="ablock a-progress"><div class="ablock-head">▲ Прогресс</div><div class="ablock-body" id="block-progress">—</div></div>
+      <div class="ablock a-critique"><div class="ablock-head">✕ Критика</div><div class="ablock-body" id="block-critique">—</div></div>
+      <div class="ablock a-questions"><div class="ablock-head">? Вопросы</div><div class="ablock-body" id="block-questions">—</div></div>
+      <div class="ablock a-hard"><div class="ablock-head">⬡ Усложнение</div><div class="ablock-body" id="block-hard">—</div></div>
+      <div id="analysis-actions" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="screen" id="screen-final">
+      <div>
+        <div class="eyebrow">Раунд завершён</div>
+        <div class="page-title">Итоговая <span>оценка</span></div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-label">Глубина</div><div class="metric-val" id="m-depth">—</div><div class="mbar-bg"><div class="mbar-fill" id="mb-depth"></div></div></div>
+        <div class="metric-card"><div class="metric-label">Ясность</div><div class="metric-val" id="m-clarity">—</div><div class="mbar-bg"><div class="mbar-fill" id="mb-clarity"></div></div></div>
+        <div class="metric-card"><div class="metric-label">Адаптация</div><div class="metric-val" id="m-adapt">—</div><div class="mbar-bg"><div class="mbar-fill" id="mb-adapt"></div></div></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:9px">Вывод экзаменатора</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.8;" id="final-summary">—</div>
+      </div>
+      <div class="final-xp-block">
+        <div class="final-xp-icon">🏆</div>
+        <div><div class="final-xp-label">Заработано</div><div class="final-xp-val" id="xp-earned-val">+0 XP</div></div>
+      </div>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;">
+        <button class="btn primary" onclick="newRound()">Новый раунд →</button>
+        <button class="btn gold" onclick="showPage('shop')">Магазин ✦</button>
+        <button class="btn" onclick="showPage('character')">Персонаж</button>
+      </div>
+    </div>
+
+  </div><!-- /page-game -->
+
+  <!-- ═══ STUDY PAGE ═══ -->
+  <div class="page" id="page-study">
+    <div>
+      <div class="eyebrow">Обучение с ИИ</div>
+      <div class="page-title">Умный <span>помощник</span></div>
+    </div>
+    <div class="study-modes">
+      <div class="study-mode-card active" id="mode-topic" onclick="selectMode('topic')">
+        <div class="mode-icon">📖</div>
+        <div class="mode-title">По теме</div>
+        <div class="mode-desc">Введите тему — ИИ создаст задания для изучения</div>
+      </div>
+      <div class="study-mode-card" id="mode-question" onclick="selectMode('question')">
+        <div class="mode-icon">❓</div>
+        <div class="mode-title">Вопрос</div>
+        <div class="mode-desc">Задайте вопрос — ИИ построит задачи вокруг него</div>
+      </div>
+      <div class="study-mode-card" id="mode-upload" onclick="selectMode('upload')">
+        <div class="mode-icon">📤</div>
+        <div class="mode-title">Загрузить материал</div>
+        <div class="mode-desc">Фото конспекта, текст — ИИ разберёт и создаст задания</div>
+      </div>
+    </div>
+    <div id="study-text-input" class="study-input-wrap">
+      <textarea class="study-input" id="study-text" rows="3" placeholder="Например: «Квантовая механика», «Почему небо синее», «Теорема Пифагора»..."></textarea>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;">
+        <button class="btn primary" onclick="generateStudyTasks()">🤖 Сгенерировать задания →</button>
+        <select id="task-count" style="background:rgba(255,255,255,0.06);border:1.5px solid var(--border);border-radius:50px;color:var(--text2);padding:7px 15px;font-family:'Sora',sans-serif;font-size:11px;outline:none;cursor:pointer;">
+          <option value="3">3 задания</option>
+          <option value="5" selected>5 заданий</option>
+          <option value="8">8 заданий</option>
+        </select>
+      </div>
+    </div>
+    <div id="study-upload-input" style="display:none;" class="study-input-wrap">
+      <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+        ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+        <div class="upload-icon">📸</div>
+        <div class="upload-title">Перетащите файлы или нажмите</div>
+        <div class="upload-hint">Поддерживается: фото конспектов, скриншоты, PDF, текст (.jpg .png .pdf .txt)</div>
+      </div>
+      <input type="file" id="file-input" accept="image/*,.pdf,.txt" multiple onchange="handleFileSelect(event)">
+      <div class="uploaded-files" id="uploaded-files-list"></div>
+      <button class="btn primary" onclick="generateFromFiles()" style="align-self:flex-start;">🤖 Создать задания из материала →</button>
+    </div>
+    <div id="study-output" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-bottom:13px;">
+        <div>
+          <div class="eyebrow">Сгенерированные задания</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px;" id="tasks-for-topic">—</div>
+        </div>
+        <div style="display:flex;gap:7px;">
+          <button class="btn green" onclick="startStudyRound()" style="font-size:11px;padding:7px 16px;">▶ Начать раунд</button>
+          <button class="btn" style="font-size:11px;padding:7px 16px;" onclick="generateStudyTasks()">↻ Новые</button>
+        </div>
+      </div>
+      <div class="tasks-list" id="tasks-list"></div>
+    </div>
+    <div id="study-loading" style="display:none;">
+      <div class="loading-wrap" style="padding:40px 0;">
+        <div class="loader"></div>
+        <div class="loader-txt" id="study-loading-txt">ИИ создаёт задания...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CHARACTER PAGE ═══ -->
+  <div class="page" id="page-character">
+    <div>
+      <div class="eyebrow">Ваш персонаж</div>
+      <div class="page-title" id="char-full-name">Мыслитель</div>
+    </div>
+    <div class="char-full-wrap">
+      <canvas id="char-canvas-full" width="210" height="210"></canvas>
+    </div>
+    <div class="card">
+      <div class="eyebrow" style="margin-bottom:7px;">Описание</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.8;" id="char-full-desc">—</div>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:11px;">Черты мышления</div>
+      <div class="traits-grid" id="traits-grid">
+        <div class="trait-card"><div class="trait-key">Стиль</div><div class="trait-val" id="tr-style">—</div></div>
+        <div class="trait-card"><div class="trait-key">Сила</div><div class="trait-val" id="tr-strength">—</div></div>
+        <div class="trait-card"><div class="trait-key">Слабость</div><div class="trait-val" id="tr-weakness">—</div></div>
+        <div class="trait-card"><div class="trait-key">Этап</div><div class="trait-val" id="tr-stage">—</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;">
+      <button class="btn primary" onclick="showPage('game')">К испытанию →</button>
+      <button class="btn gold" onclick="showPage('shop')">Магазин ✦</button>
+    </div>
+  </div>
+
+  <!-- ═══ SHOP PAGE ═══ -->
+  <div class="page" id="page-shop">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:11px;">
+      <div>
+        <div class="eyebrow">Магазин</div>
+        <div class="page-title">Кастомизация <span>персонажа</span></div>
+      </div>
+      <div class="xp-pill" id="shop-xp">0 XP</div>
+    </div>
+    <div class="shop-filters" id="shop-filters">
+      <button class="sf-btn active" onclick="filterShop('all',event)">Всё</button>
+      <button class="sf-btn" onclick="filterShop('hat',event)">Головные уборы</button>
+      <button class="sf-btn" onclick="filterShop('shirt',event)">Одежда</button>
+      <button class="sf-btn" onclick="filterShop('accessory',event)">Аксессуары</button>
+      <button class="sf-btn" onclick="filterShop('background',event)">Фоны</button>
+    </div>
+    <div class="shop-grid" id="shop-grid"></div>
+  </div>
+
+  <!-- ═══ TEACHER PAGE ═══ -->
+  <div class="page" id="page-teacher">
+
+    <!-- Login screen -->
+    <div id="teacher-login-screen">
+      <div class="teacher-login-wrap">
+        <div class="teacher-login-card">
+          <div class="tl-icon">👩‍🏫</div>
+          <div class="tl-title">Кабинет учителя</div>
+          <div class="tl-sub">Войдите, чтобы видеть ответы учеников, давать наставления и создавать задания для класса.</div>
+          <label class="tf-label">Имя учителя</label>
+          <input class="tf-input" id="teacher-name-input" type="text" placeholder="Например: Марина Ивановна" />
+          <label class="tf-label">Код класса</label>
+          <input class="tf-input" id="teacher-code-input" type="text" placeholder="Введите или создайте код" />
+          <label class="tf-label">Пароль</label>
+          <input class="tf-input" id="teacher-pass-input" type="password" placeholder="Минимум 4 символа" />
+          <button class="btn primary" style="width:100%;justify-content:center;" onclick="teacherLogin()">Войти в кабинет →</button>
+        </div>
+        <div class="teacher-demo-note">
+          💡 <strong>Демо-режим:</strong> Введите любые данные для входа. В реальном продукте здесь будет авторизация через школьный аккаунт. Данные учеников сохраняются локально в браузере.
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard screen -->
+    <div id="teacher-dashboard-screen" style="display:none;" class="teacher-dashboard">
+
+      <div class="td-header">
+        <div class="td-teacher-info">
+          <div class="td-avatar">👩‍🏫</div>
+          <div>
+            <div class="td-name" id="td-teacher-name">Учитель</div>
+            <div class="td-role">Преподаватель · ThinkFirst</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="class-code-box" style="padding:12px 18px;">
+            <div>
+              <div class="cc-label">Код класса</div>
+              <div class="cc-code" id="td-class-code">TF-0000</div>
+            </div>
+            <button class="btn" style="padding:7px 14px;font-size:10px;" onclick="copyClassCode()">📋 Копировать</button>
+          </div>
+          <button class="btn danger" onclick="teacherLogout()" style="padding:8px 16px;font-size:11px;">Выйти</button>
+        </div>
+      </div>
+
+      <div class="td-stats">
+        <div class="td-stat">
+          <div class="td-stat-val" id="td-students-count">0</div>
+          <div class="td-stat-label">Учеников</div>
+        </div>
+        <div class="td-stat">
+          <div class="td-stat-val" id="td-sessions-count">0</div>
+          <div class="td-stat-label">Сессий</div>
+        </div>
+        <div class="td-stat">
+          <div class="td-stat-val" id="td-comments-count">0</div>
+          <div class="td-stat-label">Комментариев</div>
+        </div>
+      </div>
+
+      <!-- Create task for class -->
+      <div>
+        <div class="td-section-title">Создать задание для класса</div>
+        <div style="margin-top:14px;" class="card">
+          <div class="create-task-form">
+            <div style="display:flex;gap:9px;flex-wrap:wrap;">
+              <input class="tf-input" id="teacher-task-topic" type="text" placeholder="Тема задания для класса..." style="flex:1;margin-bottom:0;"/>
+              <button class="btn primary" onclick="generateTeacherTask()">🤖 Создать</button>
+            </div>
+            <div id="teacher-task-preview" style="display:none;" class="generated-task-preview">
+              <div class="task-num" style="margin-bottom:6px;">Предварительный просмотр</div>
+              <div class="gtp-title" id="ttp-title">—</div>
+              <div class="gtp-desc" id="ttp-desc">—</div>
+            </div>
+            <div id="teacher-task-actions" style="display:none;display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student answers -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;">
+          <div class="td-section-title">Ответы учеников</div>
+          <button class="btn" style="padding:7px 14px;font-size:10px;" onclick="refreshStudentList()">↻ Обновить</button>
+        </div>
+        <div style="margin-top:13px;" id="student-list-wrap">
+          <div class="student-list" id="student-list"></div>
+          <div id="no-students" style="text-align:center;padding:40px;color:var(--muted);font-size:13px;">
+            Пока нет данных учеников.<br>
+            <span style="font-size:11px;">Поделитесь кодом класса с учениками — они введут его перед началом игры.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /page-teacher -->
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script src="script.js"></script>
+</body>
+</html>
